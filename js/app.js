@@ -1,7 +1,7 @@
 import { estado, guardar, reemplazar, marcarEj, aprender, olvidar, dia } from './estado.js';
 import { montar, esquema, esc } from './widgets.js';
 import A from './contenido/algebra.js'; import TX from './contenido/transacciones.js'; import B from './contenido/arboles.js'; import D from './contenido/dispersion.js';
-import { FINALES, TEMAS_F, ejercicio } from './contenido/finales.js'; import { CONSULTAS } from './contenido/consultas.js'; import { REALES, nueva } from './contenido/generador.js'; import MACHETE from './contenido/machete.js';
+import { FINALES, TEMAS_F, ejercicio } from './contenido/finales.js'; import { CONSULTAS } from './contenido/consultas.js'; import { REALES, nueva } from './contenido/generador.js'; import MACHETE from './contenido/machete.js'; import { animar, restante } from './pausa.js';
 
 const TEMAS = [
   { id: 'algebra', k: 'a', t: 'Álgebra relacional', d: 'Está en todos los finales. Casi siempre piden lo mismo.', L: A }, { id: 'transacciones', k: 't', t: 'Transacciones', d: 'También está en todos. Serializable es lo más pedido.', L: TX },
@@ -20,10 +20,11 @@ let reloj = null;
 function cabecera() {
   const h = location.hash || '#/', on = p => h.startsWith(p) ? 'aria-current="page"' : '', n = errores().length + vencidas().length;
   document.getElementById('cab').innerHTML = `<div class="anc"><a class="marca" href="#/"><img src="icono.svg" alt=""><span>Final de BD</span></a><nav aria-label="Secciones"><a href="#/" ${h === '#/' || h.startsWith('#/leccion') ? 'aria-current="page"' : ''}>Estudiar</a><a href="#/practica" ${on('#/practica')}>Práctica</a><a href="#/finales" ${on('#/final')}>Finales</a><a href="#/repaso" ${on('#/repaso')}>Repaso${n ? ` (${n})` : ''}</a><a href="#/machete" ${on('#/machete')}>Machete</a></nav><button class="btn reloj ${reloj ? 'on' : ''}" title="25 minutos de estudio, 5 de descanso">${textoReloj()}</button><span class="pct" title="Lecciones aprendidas, según su peso en el final">${pct(TODAS)} %</span></div>`;
-  document.querySelector('.reloj').onclick = () => { if (reloj) { clearInterval(reloj.t); reloj = null; } else arranca(25, false); cabecera(); };
+  document.querySelector('.reloj').onclick = () => { if (reloj) { clearInterval(reloj.t); reloj = null; } else return concentrar(); cabecera(); };
 }
 const textoReloj = () => { if (!reloj) return 'Concentrarme'; const s = Math.max(0, Math.round((reloj.fin - Date.now()) / 1000)); return `${reloj.pausa ? 'Descanso ' : ''}${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-function arranca(min, pausa) { if (reloj) clearInterval(reloj.t); reloj = { fin: Date.now() + min * 6e4, pausa, t: setInterval(() => { if (Date.now() >= reloj.fin) { const p = !reloj.pausa; if (p) arranca(5, true); else { clearInterval(reloj.t); reloj = null; } cabecera(); document.title = p ? 'Descansá 5 minutos' : 'Final de Bases de Datos'; return; } const b = document.querySelector('.reloj'); if (b) b.textContent = textoReloj(); }, 1000) }; }
+function concentrar() { arranca(25, false); cabecera(); document.title = 'Concentración · Final de Bases de Datos'; document.querySelector('.reloj').focus(); animar('conc'); }
+function arranca(min, pausa) { if (reloj) clearInterval(reloj.t); reloj = { fin: Date.now() + min * 6e4, pausa, t: setInterval(() => { if (Date.now() >= reloj.fin) { const p = !reloj.pausa; if (p) arranca(5, true); else { clearInterval(reloj.t); reloj = null; } cabecera(); animar(p ? 'desc' : 'fin', concentrar); restante(textoReloj().replace('Descanso ', '')); document.title = p ? 'Descansá 5 minutos' : 'Terminó el descanso'; return; } const b = document.querySelector('.reloj'); if (b) b.textContent = textoReloj(); if (reloj.pausa) restante(textoReloj().replace('Descanso ', '')); }, 1000) }; }
 
 /* ---------- pantallas ---------- */
 function plan() {
