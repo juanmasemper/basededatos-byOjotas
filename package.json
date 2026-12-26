@@ -1,0 +1,1 @@
+{"type":"module","private":true,"name":"web-final-bd","scripts":{"test":"node pruebas/motores.mjs"}}

@@ -1,0 +1,9 @@
+(async()=>{const err=[];addEventListener('error',e=>err.push('JS '+e.message+' '+location.hash));addEventListener('unhandledrejection',e=>err.push('P '+e.reason));
+const w=ms=>new Promise(r=>setTimeout(r,ms));const over=t=>{const d=document.documentElement;if(d.scrollWidth>innerWidth+1){const q=[...document.querySelectorAll('main *')].find(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.esc,.tw,.ar'));err.push('ANCHO '+t+' '+d.scrollWidth+' '+(q?.className||q?.tagName))}};
+let pasos=0;const corre=async t=>{document.querySelectorAll('details').forEach(d=>d.open=true);await w(30);for(const r of document.querySelectorAll('main input[type=range]')){for(let i=0;i<=+r.max;i++){r.value=i;r.oninput();pasos++;const c=r.closest('.w').querySelector('.cap');if(/undefined|NaN|null/.test(c.textContent))err.push('TXT '+t+' '+i)}}
+document.querySelectorAll('main .w [data-a=ser],main .w [data-a=no],main .w [data-a=serie]').forEach(b=>{b.click();const v=b.closest('.w').querySelector('.vered');if(v&&!v.classList.contains('ok')&&b.dataset.a!=='no')err.push('VER '+t+' '+v.textContent)});
+if(/undefined|NaN|\[object/.test(document.querySelector('main').innerText))err.push('INDEF '+t);over(t)};
+const L=['a1','a2','a3','a4','a5','a6','a7','t1','t2','t3','t4','t5','t6','t7','t8','b1','b2','b3','b4','b5','d1','d2','d3'];
+for(const l of L){location.hash='#/leccion/'+l;await w(40);const n=document.querySelectorAll('[data-p]').length;if(!n)err.push('SIN '+l);for(let i=0;i<n&&i<9;i++){const b=document.querySelectorAll('.puntos [data-p]')[i];if(!b)break;b.click();await w(20);await corre(l+'/'+i)}}
+for(const r of ['','finales','simulacro','repaso','machete','practica',...['2026-10','2026-09','2026-04','2026-03','2025-12','2025-10','2024-11','2024-10','2024-09'].map(x=>'final/'+x)]){location.hash='#/'+r;await w(60);if(r!=='')await corre(r||'inicio');else over('inicio')}
+return {ancho:innerWidth,pasos,err:[...new Set(err)]}})()
