@@ -1,1 +1,11 @@
-{"type":"module","private":true,"name":"web-final-bd","scripts":{"test":"node pruebas/motores.mjs"}}
+{
+  "name": "web-final-bd",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "test": "node pruebas/motores.mjs && node pruebas/sync.mjs",
+    "build": "node servidor/armar.mjs"
+  },
+  "dependencies": { "@vercel/blob": "^3.0.1" }
+}

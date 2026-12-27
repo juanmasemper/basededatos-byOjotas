@@ -1,4 +1,5 @@
 pruebas
-package.json
 .vercel
+node_modules
+dist
 *.md
